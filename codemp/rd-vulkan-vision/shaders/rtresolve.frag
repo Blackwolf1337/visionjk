@@ -53,6 +53,14 @@ float MovingLight( vec3 p ) {
 		}
 		float window = 1.0 - x * x * x * x;
 		float fall = window * window / ( 1.0 + 4.0 * x * x ) * 1.6;
+		// a cone (a flashlight, vk_rt.cpp: its end a step along the axis, 1 + the cosine of half its angle long) lights
+		// only inside it: by the reach alone the shadows of the players faded all round who held it, behind him too
+		float stepLength = distance( a.xyz, b.xyz );
+		if ( b.w <= 0.0 && stepLength > 0.5 ) {
+			float cone = stepLength - 1.0;
+			float along = dot( normalize( p - a.xyz ), ( b.xyz - a.xyz ) / stepLength );
+			fall *= 1.0 - smoothstep( 0.45, 1.0, sqrt( max( 1.0 - along, 0.0 ) / max( 1.0 - cone, 1e-4 ) ) );
+		}
 
 		most = max( most, clamp( fall * power * 1.25, 0.0, 1.0 ) * ( 1.0 - hiddenK ) );
 	}

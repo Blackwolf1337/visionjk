@@ -900,6 +900,11 @@ typedef struct cgameImport_s {
 		// Ghoul2 model (cent->ghoul2) whose body casts no shadow in it, NULL: none (cgame/force/cg_forceaura.c: the light
 		// of an aura sits in the body, which would block it).
 		void			(*R_AddShadowLight)						( const vec3_t origin, float radius, float r, float g, float b, int shadows, const void *owner );
+		// Only where the ROM cvar v_cgameSpotLight is 1, an older engine ends this table before; NULL: the renderer has
+		// none. Between R_ClearScene and R_RenderScene: a cone of light from origin along dir, angle degrees wide in
+		// all, reaching radius, with the shadows of the players and the level; owner: the Ghoul2 model that holds it,
+		// which casts none in it (cgame/toys/cg_flashlight.c).
+		void			(*R_AddSpotLight)						( const vec3_t origin, const vec3_t dir, float angle, float radius, float r, float g, float b, const void *owner );
 	} ext;
 } cgameImport_t;
 

@@ -154,6 +154,26 @@ BOOST_AUTO_TEST_CASE( hello )
 	BOOST_CHECK( !BG_ToyUnpack( buf, TOY_HELLO_BYTES, &out ) );
 }
 
+BOOST_AUTO_TEST_CASE( evening_toys )
+{
+	// issue #21: a note, a campfire, lanterns, a sky lantern; what flies keeps the speed limit
+	BOOST_CHECK( Valid( Throw( TOY_NOTE, 0, 0, 0, TOY_INSTRUMENTS - 1, TOY_NOTES - 1, 0 ) ) );
+	BOOST_CHECK( !Valid( Throw( TOY_NOTE, 0, 0, 0, TOY_INSTRUMENTS, 0, 0 ) ) );
+	BOOST_CHECK( !Valid( Throw( TOY_NOTE, 0, 0, 0, 0, TOY_NOTES, 0 ) ) );
+	BOOST_CHECK( Valid( Throw( TOY_CAMPFIRE, 0, 0, 0, 1, 0, 0 ) ) );
+	BOOST_CHECK( !Valid( Throw( TOY_CAMPFIRE, 0, 0, 0, 2, 0, 0 ) ) );
+	BOOST_CHECK( Valid( Throw( TOY_LANTERN, 0, 0, 0, 1, TOY_LANTERNS - 1, 1 ) ) );
+	BOOST_CHECK( !Valid( Throw( TOY_LANTERN, 0, 0, 0, 0, TOY_LANTERNS, 1 ) ) );
+	BOOST_CHECK( Valid( Throw( TOY_SKYLANTERN, 0, 0, 0, 999, 0, 0 ) ) );
+	BOOST_CHECK( !Valid( Throw( TOY_SKYLANTERN, 0, 0, 0, 1000, 0, 0 ) ) );
+	BOOST_CHECK( Valid( Throw( TOY_LIGHTS, 0, 0, 0, 900, -900, 300 ) ) );
+	BOOST_CHECK( !Valid( Throw( TOY_GLOWSTICK, 0, 0, 0, 1200, 1200, 0 ) ) );
+	// the colour of a glow stick follows from its speed alone, whatever the signs
+	const int a[3] = { 300, -40, 120 }, b[3] = { -300, 40, -120 };
+	BOOST_CHECK_EQUAL( BG_GlowstickColor( a ), BG_GlowstickColor( b ) );
+	BOOST_CHECK( BG_GlowstickColor( a ) >= 0 && BG_GlowstickColor( a ) < TOY_GLOWSTICK_COLORS );
+}
+
 BOOST_AUTO_TEST_CASE( limits )
 {
 	BOOST_CHECK( Valid( Throw( TOY_SNOWBALL, 0, 0, 0, TOY_MAX_SPEED, 0, 0 ) ) );

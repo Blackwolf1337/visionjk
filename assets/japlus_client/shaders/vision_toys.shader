@@ -346,3 +346,175 @@ models/vision/toys/rccar/smoke
 		alphaGen vertex
 	}
 }
+
+// the balloon (models/vision/toys/balloon/, tools/toys/balloon.py): white rubber in the colour of each balloon (the
+// colour of the entity, cgame/toys/cg_fireworks.c), lit per pixel by rd-vulkan-vision: a glossy coat over it, the light
+// wrapping round as through thin rubber, its unevenness and the folds at its neck
+models/vision/toys/balloon/rubber
+{
+	{
+		map models/vision/toys/balloon/balloon
+		normalMap models/vision/toys/balloon/balloon_n
+		specular 0.9 110 1.0
+		wrapLight 0.45
+		rgbGen lightingDiffuseEntity
+	}
+}
+
+// a flake of confetti, paper or foil (cgame/toys/cg_fireworks.c): flat, both sides, in the colour of its corners
+gfx/vision/toys/confetti
+{
+	nopicmip
+	cull twosided
+	{
+		map $whiteimage
+		rgbGen vertex
+	}
+}
+
+// The lights of issue #21 (cgame/toys/cg_campfire.c), models and pictures from tools/toys/props.py.
+
+// the campfire (models/vision/toys/campfire/): grey stones and logs, charred black where they meet over the fire,
+// lit per pixel by rd-vulkan-vision with their bumps; the fire itself is drawn by the cgame
+models/vision/toys/campfire/stone
+{
+	{
+		map models/vision/toys/campfire/stone
+		normalMap models/vision/toys/campfire/stone_n
+		specular 0.15 18 0
+		rgbGen lightingDiffuse
+	}
+}
+
+models/vision/toys/campfire/wood
+{
+	{
+		map models/vision/toys/campfire/wood
+		normalMap models/vision/toys/campfire/wood_n
+		specular 0.08 12 0
+		rgbGen lightingDiffuse
+	}
+}
+
+// the camping lantern (models/vision/toys/lantern/): dark green paint over steel, worn through in places, and its
+// glass lit from inside: the picture as it is whatever the light of the level, and once more into the glow
+models/vision/toys/lantern/metal
+{
+	{
+		map models/vision/toys/lantern/metal
+		normalMap models/vision/toys/lantern/metal_n
+		specular 0.5 40 0.4
+		rgbGen lightingDiffuse
+	}
+}
+
+models/vision/toys/lantern/glass
+{
+	{
+		map models/vision/toys/lantern/glass
+		rgbGen identity
+	}
+	{
+		map models/vision/toys/lantern/glass
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.45 0.32 0.16 )
+		glow
+	}
+}
+
+// the candle (models/vision/toys/candle/): wax the light wraps into as into something translucent, on a brass dish;
+// the flame is a sprite of the cgame at the end of the wick
+models/vision/toys/candle/wax
+{
+	{
+		map models/vision/toys/candle/wax
+		normalMap models/vision/toys/candle/wax_n
+		specular 0.2 30 0
+		wrapLight 0.7
+		rgbGen lightingDiffuse
+	}
+}
+
+models/vision/toys/candle/dish
+{
+	{
+		map models/vision/toys/candle/dish
+		normalMap models/vision/toys/candle/dish_n
+		specular 1.3 70 0.3
+		rgbGen lightingDiffuse
+	}
+}
+
+// the sky lantern (models/vision/toys/skylantern/): thin paper lit by the flame under it, so it is the light and not
+// lit by the level, seen from inside through its opening too; its wire ring and the cross of the fuel cell
+models/vision/toys/skylantern/paper
+{
+	cull twosided
+	{
+		map models/vision/toys/skylantern/paper
+		rgbGen identity
+	}
+	{
+		map models/vision/toys/skylantern/paper
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.4 0.28 0.12 )
+		glow
+	}
+}
+
+models/vision/toys/skylantern/wire
+{
+	{
+		map models/vision/toys/skylantern/wire
+		specular 0.5 40 0
+		rgbGen lightingDiffuse
+	}
+}
+
+// the glow stick (models/vision/toys/glowstick/): white, in the colour of the entity (shaderRGBA), not lit by the
+// level and into the glow; its ends darker in the picture. The eyelet is tinted plastic lit as a model.
+models/vision/toys/glowstick/glow
+{
+	{
+		map models/vision/toys/glowstick/glow
+		rgbGen entity
+	}
+	{
+		map models/vision/toys/glowstick/glow
+		blendFunc GL_ONE GL_ONE
+		rgbGen entity
+		glow
+	}
+}
+
+models/vision/toys/glowstick/cap
+{
+	{
+		map models/vision/toys/glowstick/cap
+		specular 0.7 80 0.6
+		rgbGen lightingDiffuseEntity
+	}
+}
+
+// the note that rises above who plays an instrument (cgame/toys/cg_music.c), in the colour of the instrument
+gfx/vision/toys/note
+{
+	nopicmip
+	{
+		map gfx/vision/toys/note
+		blendFunc GL_ONE GL_ONE
+		rgbGen vertex
+	}
+}
+
+// the flame of a candle and of a sky lantern (cgame/toys/cg_campfire.c)
+gfx/vision/toys/flame
+{
+	nopicmip
+	{
+		map gfx/vision/toys/flame
+		blendFunc GL_ONE GL_ONE
+		rgbGen vertex
+		glow
+	}
+}

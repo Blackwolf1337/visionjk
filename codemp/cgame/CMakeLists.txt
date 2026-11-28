@@ -267,6 +267,10 @@ set(MPCGameFiles ${MPCGameFiles} ${MPCGameModelStoreFiles})
 # the toys of issue #9 that only players of this tree see: the snowball, the water gun
 set(MPCGameToysFiles
 	"${MPDir}/cgame/toys/cg_toys.c"
+	"${MPDir}/cgame/toys/cg_flashlight.c"
+	"${MPDir}/cgame/toys/cg_fireworks.c"
+	"${MPDir}/cgame/toys/cg_music.c"
+	"${MPDir}/cgame/toys/cg_campfire.c"
 	"${MPDir}/cgame/toys/cg_toys.h"
 	"${MPDir}/cgame/toys/cg_water.c"
 	"${MPDir}/cgame/toys/cg_rccar.c"

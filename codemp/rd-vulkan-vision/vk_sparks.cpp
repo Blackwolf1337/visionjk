@@ -264,7 +264,9 @@ void VK_SparksSimulate( void ) {
 		Vector4Set4( e[3], s->speed, Com_Clamp( 0.0f, 2.0f, s->spread ), Com_Clamp( 0.1f, 16.0f, s->size ), s->gravity );
 		Vector4Set4( e[4], Com_Clamp( 0.0f, 20.0f, s->drag ), Com_Clamp( 0.0f, 1.0f, s->bounce ),
 			// (0 for one that floats: dust, it does not glow of its own)
-			( s->swirl > 0.0f && s->rest <= 0.0f && s->cooling <= 0.0f ) ? 0.0f : Com_Clamp( 0.1f, 8.0f, s->cooling ), s->rest );
+			// (negative for one that keeps its colour, a star of fireworks: sparkBurst_t streak below 0)
+			( s->swirl > 0.0f && s->rest <= 0.0f && s->cooling <= 0.0f ) ? 0.0f
+			: ( s->streak < 0.0f && s->swirl <= 0.0f ) ? -Com_Clamp( 0.1f, 8.0f, s->cooling ) : Com_Clamp( 0.1f, 8.0f, s->cooling ), s->rest );
 		// (those that float never lie)
 		Vector4Set4( e[5], s->rest > 0.0f ? 0.0f : Com_Clamp( 0.0f, 400.0f, s->swirl ), Com_Clamp( 0.0f, 0.5f, s->streak ), Com_Clamp( 0.0f, 0.95f, s->age ), 0.0f );
 	}

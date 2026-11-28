@@ -1639,6 +1639,10 @@ void CG_Weapon_f( void ) {
 	if ( cg.snap->ps.pm_flags & PMF_FOLLOW ) {
 		return;
 	}
+	// VisionJK: while an instrument is out the keys play its notes (toys/cg_music.c, issue #21)
+	if ( CG_MusicWeaponKey( atoi( CG_Argv( 1 ) ) ) ) {
+		return;
+	}
 
 	if (cg.snap->ps.emplacedIndex)
 	{

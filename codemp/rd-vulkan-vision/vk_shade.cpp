@@ -1018,7 +1018,9 @@ effects have no light and take the colour as it is.
 */
 static int VK_EntityRGBGen( const shaderStage_t *pStage, const trRefEntity_t *ent ) {
 	if ( ent->e.renderfx & RF_RGB_TINT ) {
-		return ( pStage->rgbGen == CGEN_LIGHTING_DIFFUSE ) ? CGEN_LIGHTING_DIFFUSE_ENTITY : CGEN_ENTITY;
+		// (a stage lit in the colour of its entity already stays so: as CGEN_ENTITY the balloon of the toys was a
+		// flat disc without light)
+		return ( pStage->rgbGen == CGEN_LIGHTING_DIFFUSE || pStage->rgbGen == CGEN_LIGHTING_DIFFUSE_ENTITY ) ? CGEN_LIGHTING_DIFFUSE_ENTITY : CGEN_ENTITY;
 	}
 	return 0;
 }
@@ -1070,9 +1072,10 @@ static const textureBundle_t *VK_LightBundle( const shaderStage_t *pStage ) {
 }
 
 // the numbers of a light in a draw (generic.frag Lamp): a point at reaching radius, or a tube between start and end
-// reaching lineRange from it, or a band round bandAxis, or a rectangle with the half edges rectRight and rectUp
+// reaching lineRange from it, or a band round bandAxis, or a cone along bandAxis (spotCos), or a rectangle with the half
+// edges rectRight and rectUp
 static void VK_LampDraw( vkDraw_t *draw, const vec3_t color, const vec3_t at, float radius, const float *start, const float *end,
-	float lineRange, const float *bandAxis, float bandWidth, const float *rectRight, const float *rectUp ) {
+	float lineRange, const float *bandAxis, float bandWidth, float spotCos, const float *rectRight, const float *rectUp ) {
 	VectorCopy( color, draw->baseColor );
 	VectorCopy( at, draw->parm );
 	draw->parm[3] = radius;
@@ -1086,6 +1089,10 @@ static void VK_LampDraw( vkDraw_t *draw, const vec3_t color, const vec3_t at, fl
 		// a band: its axis in grid0, how wide negative in grid0.w
 		VectorCopy( bandAxis, draw->grid0 );
 		draw->grid0[3] = -bandWidth;
+	} else if ( spotCos > 0.0f ) {
+		// a cone: its axis in grid0, -3 - the cosine of half its angle in grid0.w
+		VectorCopy( bandAxis, draw->grid0 );
+		draw->grid0[3] = -3.0f - spotCos;
 	} else if ( rectRight ) {
 		// a rectangle that glows, a lamp panel: its half edges from at in grid0 and grid1, grid0.w -2
 		VectorCopy( rectRight, draw->grid0 );
@@ -1139,7 +1146,7 @@ static qboolean VK_LightList( qboolean levelView ) {
 		memset( draw, 0, sizeof( *draw ) );
 		VectorScale( dl->color, Com_Clamp( 0.0f, 8.0f, v_dlightScale->value ), color );
 		VK_LampDraw( draw, color, dl->transformed, dl->radius, dl->lineStartTransformed, dl->lineEndTransformed, dl->lineRange,
-			dl->bandAxisTransformed, dl->bandWidth, NULL, NULL );
+			dl->bandAxisTransformed, dl->bandWidth, dl->spotCos, NULL, NULL );
 		draw->tex1 = channel ? slot : tr.dlightImage->texnum;
 		draw->grid1[3] = (float)channel;
 		if ( VK_BallBounds( middle, reach, vk_lightList.bounds[l] ) ) {
@@ -1337,7 +1344,8 @@ static void VK_DynamicLights( uint32_t transform, int cullMode, vkProgram_t prog
 		surface( &draw );
 		draw.tex1 = channel ? slot : tr.dlightImage->texnum;
 		VK_LampDraw( &draw, color, at, radius, tube ? tube->lineStartTransformed : NULL, tube ? tube->lineEndTransformed : NULL,
-			tube ? tube->lineRange : 0.0f, tube ? tube->bandAxisTransformed : NULL, tube ? tube->bandWidth : 0.0f, rectRight, rectUp );
+			tube ? tube->lineRange : 0.0f, tube ? tube->bandAxisTransformed : NULL, tube ? tube->bandWidth : 0.0f, tube ? tube->spotCos : 0.0f,
+			rectRight, rectUp );
 		// the shadows of the players from it, traced a frame ago (vk_rt.cpp): which channel of which mask, in grid1.w
 		// and tex1. A model has it negative, -1 - the channel (generic.frag DynamicLight): the mask is made at the
 		// pixels of the scene, his own among them, so a leg behind his body is in its shadow.
@@ -1363,7 +1371,7 @@ static void VK_DynamicLights( uint32_t transform, int cullMode, vkProgram_t prog
 #endif
 		const float reach = VK_LightBall( dl, middle );
 
-		pass( color, dl->transformed, dl->radius, ( dl->lineRange > 0.0f || dl->bandWidth > 0.0f ) ? dl : NULL, channel, slot, middle, reach );
+		pass( color, dl->transformed, dl->radius, ( dl->lineRange > 0.0f || dl->bandWidth > 0.0f || dl->spotCos > 0.0f ) ? dl : NULL, channel, slot, middle, reach );
 	}
 	// the lamps of the level that light this player, moved into the space of the model as R_TransformDlights does
 	for ( int k = 0; k < lamps; k++ ) {

@@ -131,6 +131,9 @@ typedef struct dlight_s {
 	// detonator, ext.AddBandLightToScene), bandWidth the sine of the angle out of it where most is gone; 0: all round
 	float			bandWidth;
 	vec3_t			bandAxis, bandAxisTransformed;
+	// VisionJK: a cone of light along bandAxis (a flashlight, ext.AddSpotLightToScene), spotCos the cosine of half its
+	// angle, where it ends softly; 0: all round. Everything that tests what it reaches sees a point light.
+	float			spotCos;
 
 	// VisionJK: whose shadows the light has where the renderer traces them (ext.AddShadowLightToScene, vk_rt.cpp
 	// VK_RT_PickLights): 0 the players and the level, 1 none, 2 the players alone, 3 the level alone. With
@@ -1922,6 +1925,7 @@ void RE_AddAdditiveLightToScene( const vec3_t org, float intensity, float r, flo
 void RE_AddLineLightToScene( const vec3_t start, const vec3_t end, float range, float r, float g, float b );
 void RE_AddBandLightToScene( const vec3_t origin, const vec3_t axis, float width, float radius, float r, float g, float b );
 void RE_AddShadowLightToScene( const vec3_t origin, float radius, float r, float g, float b, int shadows, const void *owner );
+void RE_AddSpotLightToScene( const vec3_t origin, const vec3_t dir, float angle, float radius, float r, float g, float b, const void *owner );
 void RE_AddSaberBladeToScene( const saberBlade3D_t *blade );
 void RE_AddGrassPushToScene( const vec3_t origin, float radius, float force );
 void RE_AddCutEntityToScene( const refEntity_t *ent, const float *plane );

@@ -1228,6 +1228,7 @@ Q_EXPORT refexport_t* QDECL GetRefAPI( int apiVersion, refimport_t *rimp ) {
 	re.ext.AddLineLightToScene				= RE_AddLineLightToScene;
 	re.ext.AddBandLightToScene				= RE_AddBandLightToScene;
 	re.ext.AddShadowLightToScene			= RE_AddShadowLightToScene;
+	re.ext.AddSpotLightToScene				= RE_AddSpotLightToScene;
 	re.ext.AddGrassPushToScene				= RE_AddGrassPushToScene;
 	re.ext.LampsNear						= VK_RT_LampsNear;
 	re.ext.AddSaberBladeToScene				= RE_AddSaberBladeToScene;

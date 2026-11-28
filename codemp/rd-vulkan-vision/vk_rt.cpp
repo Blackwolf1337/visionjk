@@ -164,6 +164,8 @@ typedef struct vkRtLight_s {		// a moving light whose players' shadows are trace
 	qboolean					inSolid;		// a point inside a wall or floor: an explosion on what it hit
 	float						power;			// how bright, as the light pass has it
 	qboolean					tube;
+	float						spotCos;		// a cone (dlight_t spotCos, a flashlight) along spotDir, 0: all round
+	vec3_t						spotDir;
 	int							shadowMode;		// dlight_t shadowMode: 0 players and level, 2 players alone, 3 level alone
 	qboolean					fixed;			// a light of an effect with the shadows of players and level: it stands where the
 												// level has its light from (a fire), rtshadow.frag GridShadow
@@ -2867,7 +2869,11 @@ static void VK_RT_PickLights( void ) {
 		memset( &light, 0, sizeof( light ) );
 		light.active = qtrue;
 		light.shadowMode = dl->shadowMode & DLIGHT_SHADOW_MODE;
-		light.fixed = (qboolean)( ( dl->shadowMode & DLIGHT_SHADOW_FIRST ) && light.shadowMode == 0 );
+		// (a flashlight takes a place first too, but it moves with who holds it: no light of the level, and the shadow
+		// of the grid of who holds it went with it, their word 2026-11-28)
+		light.fixed = (qboolean)( ( dl->shadowMode & DLIGHT_SHADOW_FIRST ) && light.shadowMode == 0 && dl->spotCos <= 0.0f );
+		light.spotCos = dl->spotCos;
+		VectorCopy( dl->bandAxis, light.spotDir );
 		light.tube = (qboolean)( dl->lineRange > 0.0f );
 		light.owner = dl->owner;
 		if ( light.tube ) {
@@ -3704,6 +3710,11 @@ void VK_RT_Pass( void ) {
 		VectorCopy( rt.lights[k].start, rows[row] );
 		rows[row][3] = rt.lights[k].active ? rt.lights[k].range : 0.0f;
 		VectorCopy( rt.lights[k].end, rows[row + 1] );
+		// a cone: its end a step along its axis, 1 + the cosine of half its angle long (rtresolve.frag MovingLight);
+		// the others take it as a point within two units of its place
+		if ( rt.lights[k].spotCos > 0.0f && !rt.lights[k].tube ) {
+			VectorMA( rt.lights[k].start, 1.0f + rt.lights[k].spotCos, rt.lights[k].spotDir, rows[row + 1] );
+		}
 		// what the mask reads of a point light (lightmask.glsl LightShadow): 0 the shadows of players and level, -1 the
 		// same with the light inside what it hit, -2 the players alone, -3 the level alone, -4 that inside what it hit
 		rows[row + 1][3] = rt.lights[k].tube ? 1.0f
