@@ -111,7 +111,11 @@ vec3 FlatNormal( vec3 toEye ) {
 // does (as the snow of Batman: Arkham Origins), and the glints of its crystals.
 // A lightmap filtered with a cubic B-spline from four bilinear taps (Sigg and Hadwiger, GPU Gems 2 ch. 20): a lightmap
 // of the stock levels is 128 pixels for a whole room, bilinear filtering shows its pixels as steps along every shadow
-// edge, the cubic one makes them round and soft.
+// edge, the cubic one makes them round and soft. It reads a pixel and a half round the point, where the bilinear one
+// reads half of one: the surfaces lie packed side by side in the lightmap, so at the edge of a brush it took in the
+// light of the surface next to it, a dark stripe along every seam of two brushes (their pictures 2026-11-28). The
+// loader writes into the alpha which surface a pixel belongs to (R_MarkLightmapSurfaces, tr_bsp.cpp): where a tap read
+// a pixel of another one, the bilinear filter, which stays on the surface. The alpha it gives back is 1, as before.
 vec4 LightmapTexture( sampler2D tex, vec2 uv ) {
 	vec2 size = vec2( textureSize( tex, 0 ) );
 	vec2 p = uv * size - 0.5;
@@ -125,8 +129,14 @@ vec4 LightmapTexture( sampler2D tex, vec2 uv ) {
 	vec2 base = p - f + 0.5;
 	vec2 h0 = ( base - 1.0 + w1 / g0 ) / size;
 	vec2 h1 = ( base + 1.0 + w3 / g1 ) / size;
-	return g0.y * ( g0.x * texture( tex, h0 ) + g1.x * texture( tex, vec2( h1.x, h0.y ) ) )
-		+ g1.y * ( g0.x * texture( tex, vec2( h0.x, h1.y ) ) + g1.x * texture( tex, h1 ) );
+	vec4 t00 = texture( tex, h0 ), t10 = texture( tex, vec2( h1.x, h0.y ) );
+	vec4 t01 = texture( tex, vec2( h0.x, h1.y ) ), t11 = texture( tex, h1 );
+	float own = texelFetch( tex, clamp( ivec2( floor( uv * size ) ), ivec2( 0 ), ivec2( size ) - 1 ), 0 ).a;
+	vec4 apart = abs( vec4( t00.a, t10.a, t01.a, t11.a ) - own );
+	if ( max( max( apart.x, apart.y ), max( apart.z, apart.w ) ) > 0.1 / 255.0 ) {
+		return vec4( texture( tex, uv ).rgb, 1.0 );
+	}
+	return vec4( ( g0.y * ( g0.x * t00 + g1.x * t10 ) + g1.y * ( g0.x * t01 + g1.x * t11 ) ).rgb, 1.0 );
 }
 
 bool IsLightmapGen( uint tcGen ) {

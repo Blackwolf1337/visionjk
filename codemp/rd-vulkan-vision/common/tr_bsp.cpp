@@ -168,7 +168,64 @@ R_LoadLightmaps
 ===============
 */
 #define	LIGHTMAP_SIZE	128
-static	void R_LoadLightmaps( lump_t *l, const char *psMapName, world_t &worldData ) {
+
+/*
+===============
+R_MarkLightmapSurfaces
+
+VisionJK: the alpha of a lightmap, 255 on disk and read by nothing, gets a number of the surface each pixel belongs
+to (0: none). The bicubic filter of the lightmaps (LightmapTexture in shaders/generic.frag) reads a pixel and a half
+round the point, and the surfaces lie packed side by side in the lightmap: at the edge of a brush it took in the
+light of the surface next to it, a dark stripe along the seam of two brushes. The shader takes the bilinear filter
+where a pixel it read has another number than the one under the point.
+===============
+*/
+static void R_MarkLightmapSurfaces( const lump_t *surfs, const lump_t *verts, int lightmap, byte *image ) {
+	const dsurface_t	*in = (const dsurface_t *)( fileBase + surfs->fileofs );
+	const mapVert_t		*dv = (const mapVert_t *)( fileBase + verts->fileofs );
+	const int			count = surfs->filelen / sizeof( *in );
+	const int			numVerts = verts->filelen / sizeof( *dv );
+
+	for ( int i = 0; i < LIGHTMAP_SIZE * LIGHTMAP_SIZE; i++ ) {
+		image[i * 4 + 3] = 0;
+	}
+	for ( int i = 0; i < count; i++, in++ ) {
+		const int	first = LittleLong( in->firstVert ), num = LittleLong( in->numVerts );
+		// (neighbours in the lightmap are mostly neighbours in the lump: 97 keeps their numbers apart)
+		const byte	id = (byte)( ( i * 97 ) % 255 + 1 );
+
+		if ( first < 0 || num <= 0 || first + num > numVerts ) {
+			continue;
+		}
+		for ( int k = 0; k < MAXLIGHTMAPS; k++ ) {
+			float	mins[2] = { 1e9f, 1e9f }, maxs[2] = { -1e9f, -1e9f };
+			int		x0, y0, x1, y1;
+
+			if ( LittleLong( in->lightmapNum[k] ) != lightmap ) {
+				continue;
+			}
+			for ( int v = first; v < first + num; v++ ) {
+				for ( int j = 0; j < 2; j++ ) {
+					const float st = LittleFloat( dv[v].lightmap[k][j] ) * LIGHTMAP_SIZE;
+
+					mins[j] = Q_min( mins[j], st );
+					maxs[j] = Q_max( maxs[j], st );
+				}
+			}
+			x0 = Com_Clampi( 0, LIGHTMAP_SIZE - 1, (int)floorf( mins[0] ) );
+			y0 = Com_Clampi( 0, LIGHTMAP_SIZE - 1, (int)floorf( mins[1] ) );
+			x1 = Com_Clampi( 0, LIGHTMAP_SIZE - 1, (int)ceilf( maxs[0] ) - 1 );
+			y1 = Com_Clampi( 0, LIGHTMAP_SIZE - 1, (int)ceilf( maxs[1] ) - 1 );
+			for ( int y = y0; y <= y1; y++ ) {
+				for ( int x = x0; x <= x1; x++ ) {
+					image[( y * LIGHTMAP_SIZE + x ) * 4 + 3] = id;
+				}
+			}
+		}
+	}
+}
+
+static	void R_LoadLightmaps( lump_t *l, const lump_t *surfs, const lump_t *verts, const char *psMapName, world_t &worldData ) {
 	byte		*buf, *buf_p;
 	int			len;
 	byte		image[LIGHTMAP_SIZE*LIGHTMAP_SIZE*4];
@@ -243,6 +300,10 @@ static	void R_LoadLightmaps( lump_t *l, const char *psMapName, world_t &worldDat
 			for ( j = 0 ; j < LIGHTMAP_SIZE * LIGHTMAP_SIZE; j++ ) {
 				R_ColorShiftLightingBytes( &buf_p[j*3], &image[j*4] );
 				image[j*4+3] = 255;
+			}
+			// (a compressed lightmap keeps no exact alpha: 255 everywhere, the bicubic filter everywhere)
+			if ( !r_ext_compressed_lightmaps->integer && !( surfs->filelen % sizeof( dsurface_t ) ) && !( verts->filelen % sizeof( mapVert_t ) ) ) {
+				R_MarkLightmapSurfaces( surfs, verts, i, image );
 			}
 		}
 		tr.lightmaps[i] = R_CreateImage( va("*%s/lightmap%d",sMapName,i), image,
@@ -2171,7 +2232,7 @@ void RE_LoadWorldMap_Actual( const char *name, world_t &worldData, int index )
 	// their images on worker threads while the rest loads (vk_prepare.cpp)
 	VK_PrefetchWorld( worldData.shaders, worldData.numShaders );
 	ri.LoadPush( "world: lightmaps", NULL );
-	R_LoadLightmaps( &header->lumps[LUMP_LIGHTMAPS], name, worldData );
+	R_LoadLightmaps( &header->lumps[LUMP_LIGHTMAPS], &header->lumps[LUMP_SURFACES], &header->lumps[LUMP_DRAWVERTS], name, worldData );
 	ri.LoadPop();
 	ri.LoadPush( "world: planes and fogs", NULL );
 	R_LoadPlanes (&header->lumps[LUMP_PLANES], worldData);
