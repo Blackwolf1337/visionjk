@@ -2061,6 +2061,20 @@ void		CG_ToysDraw( void );
 void		CG_ToyServerCommand( void );			// vs_toy
 void		CG_ToyFromMaster( int client, const byte *data, int len );
 void		CG_SnowballDown_f( void );				// +v_snowball
+void		CG_Flashlight_f( void );				// v_flashlight (toys/cg_flashlight.c, issue #21)
+int			CG_FlashlightBeams( levelLamp_t *out, int max );	//	the flashlights that are on as lamps for the dust
+void		CG_Firework_f( void );					// v_firework, v_confetti, v_balloon, v_sparkler (toys/cg_fireworks.c)
+void		CG_Confetti_f( void );
+void		CG_Balloon_f( void );
+void		CG_Sparkler_f( void );
+void		CG_Instrument_f( void );				// v_instrument (toys/cg_music.c, issue #21)
+qboolean	CG_MusicWeaponKey( int num );			//	the keys of the weapons play its notes while one is out
+void		CG_Campfire_f( void );					// v_campfire, v_lantern, v_candle, v_lights, v_skylantern, v_glowstick
+void		CG_Lantern_f( void );					//	(toys/cg_campfire.c, issue #21)
+void		CG_Candle_f( void );
+void		CG_Lights_f( void );
+void		CG_Skylantern_f( void );
+void		CG_Glowstick_f( void );
 void		CG_SnowballUp_f( void );
 void		CG_WaterDown_f( void );					// +v_water (toys/cg_water.c)
 void		CG_WaterUp_f( void );

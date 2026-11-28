@@ -7,6 +7,8 @@
   waterdrop.png   a drop for the splash (effects/vision/water_splash.efx)
   wet.png         a wet patch on a wall: darker, soft and uneven at its rim
   puddle.png      a puddle on the floor, and puddleshine.png the light that plays on it
+  note.png        a note that rises above who plays an instrument (cgame/toys/cg_music.c, issue #21)
+  flame.png       the flame of a candle and of a sky lantern (cgame/toys/cg_campfire.c, issue #21)
 
 Made from noise with a fixed seed, so the pictures come out the same every time. usage: tools/toys/textures.py
 """
@@ -158,11 +160,70 @@ def puddleshine( size=256 ):
 	return img
 
 
+def note( size=64 ):
+	"""An eighth note, white with a soft glow round it, on black (added): a head, a stem and a flag"""
+	img = Image.new( 'L', ( size, size ), 0 )
+	px = img.load()
+	for y in range( size ):
+		for x in range( size ):
+			u, v = x / size, y / size
+			# the head: an ellipse tilted a little, low left
+			hx, hy = u - 0.36, v - 0.74
+			a = math.radians( -20 )
+			rx, ry = hx * math.cos( a ) - hy * math.sin( a ), hx * math.sin( a ) + hy * math.cos( a )
+			head = ( rx / 0.15 ) ** 2 + ( ry / 0.105 ) ** 2 <= 1.0
+			stem = 0.47 <= u <= 0.52 and 0.16 <= v <= 0.72
+			# the flag: a curve from the top of the stem down to the right
+			t = ( v - 0.16 ) / 0.34
+			flag = 0.0 <= t <= 1.0 and 0.5 <= u <= 0.52 + 0.2 * math.sin( t * math.pi * 0.9 ) + 0.02 and u >= 0.5 + 0.17 * math.sin( t * math.pi * 0.9 ) - 0.03
+			if head or stem or flag:
+				px[x, y] = 255
+	glow = img.filter( ImageFilter.GaussianBlur( 3 ) )
+	out = Image.new( 'RGBA', ( size, size ) )
+	for y in range( size ):
+		for x in range( size ):
+			v = min( 255, img.getpixel( ( x, y ) ) + int( glow.getpixel( ( x, y ) ) * 0.6 ) )
+			out.putpixel( ( x, y ), ( v, v, v, 255 ) )
+	return out
+
+
+def flame( size=64 ):
+	"""A small flame on black (added): a tear, round below and pointed above, yellow white in its middle and orange at
+	its edge, a faint blue at its foot"""
+	img = Image.new( 'RGBA', ( size, size ) )
+	for y in range( size ):
+		for x in range( size ):
+			u, v = ( x + 0.5 ) / size - 0.5, ( y + 0.5 ) / size
+			s = ( v - 0.08 ) / 0.84		# 0 the tip, 1 the foot
+			if s <= 0.0 or s >= 1.0:
+				continue
+			if s < 0.78:
+				width = 0.17 * ( s / 0.78 ) ** 0.75
+			else:
+				width = 0.17 * math.sqrt( max( 0.0, 1.0 - ( ( s - 0.78 ) / 0.22 ) ** 2 ) )
+			if width <= 0.004:
+				continue
+			inside = max( 0.0, 1.0 - abs( u ) / width )
+			if inside <= 0.0:
+				continue
+			# brightest a little below the middle
+			core = inside * ( 1.0 - abs( s - 0.62 ) * 1.1 )
+			mix = max( 0.0, min( 1.0, core * 1.6 ) ) ** 1.5
+			c = [ 1.0 * ( 1 - mix ) + 1.0 * mix, 0.42 * ( 1 - mix ) + 0.93 * mix, 0.08 * ( 1 - mix ) + 0.65 * mix ]
+			a = inside ** 0.5 * min( 1.0, s * 5.0 )
+			if s > 0.85:
+				foot = ( s - 0.85 ) / 0.15
+				c = [ c[0] * ( 1 - 0.7 * foot ), c[1] * ( 1 - 0.6 * foot ), c[2] + ( 0.9 - c[2] ) * foot ]
+				a *= 1.0 - 0.5 * foot
+			img.putpixel( ( x, y ), ( int( 255 * c[0] * a ), int( 255 * c[1] * a ), int( 255 * c[2] * a ), 255 ) )
+	return img
+
+
 def main():
 	os.makedirs( OUT, exist_ok=True )
 	makers = ( ( 'snowpuff', snowpuff ), ( 'snowsplat', snowsplat ), ( 'waterstream', waterstream ),
 		( 'waterdrop', waterdrop ), ( 'wet', lambda: patch( 128, 71, 4, 3.0, 0.4 ) ), ( 'puddle', lambda: patch( 256, 83, 6, 6.0, 0.55 ) ),
-		( 'puddleshine', puddleshine ) )
+		( 'puddleshine', puddleshine ), ( 'note', note ), ( 'flame', flame ) )
 	for name, make in makers:
 		path = os.path.join( OUT, name + '.png' )
 		make().save( path, optimize=True )

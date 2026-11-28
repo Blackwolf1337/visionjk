@@ -434,6 +434,7 @@ void RE_AddDynamicLightToScene( const vec3_t org, float intensity, float r, floa
 	dl->additive = additive;
 	dl->lineRange = 0.0f;
 	dl->bandWidth = 0.0f;
+	dl->spotCos = 0.0f;
 	dl->shadowMode = 0;
 	dl->owner = NULL;
 }
@@ -457,6 +458,34 @@ void RE_AddShadowLightToScene( const vec3_t origin, float radius, float r, float
 
 		backEndData->dlights[before].owner = owner;
 		backEndData->dlights[before].shadowMode = mode | ( mode != 1 ? DLIGHT_SHADOW_FIRST : 0 );
+	}
+}
+
+/*
+=====================
+RE_AddSpotLightToScene
+
+VisionJK: a cone of light from origin along dir, angle degrees wide in all, reaching radius (a flashlight,
+ext.AddSpotLightToScene): it ends softly at its edge (generic.frag DynamicLight). It casts shadows of the players and
+the level and takes one of the few places for them before the others; owner: the Ghoul2 model that holds it, which
+casts none in it. Everything that tests what it reaches sees a point light.
+=====================
+*/
+void RE_AddSpotLightToScene( const vec3_t origin, const vec3_t dir, float angle, float radius, float r, float g, float b, const void *owner ) {
+	const int	before = r_numdlights;
+	vec3_t		axis;
+
+	if ( VectorNormalize2( dir, axis ) <= 0.0f ) {
+		return;
+	}
+	RE_AddDynamicLightToScene( origin, radius, r, g, b, qfalse );
+	if ( r_numdlights > before ) {
+		dlight_t *dl = &backEndData->dlights[before];
+
+		VectorCopy( axis, dl->bandAxis );
+		dl->spotCos = cosf( DEG2RAD( Com_Clamp( 5.0f, 170.0f, angle ) ) * 0.5f );
+		dl->owner = owner;
+		dl->shadowMode = DLIGHT_SHADOW_FIRST;
 	}
 }
 
@@ -488,6 +517,7 @@ void RE_AddLineLightToScene( const vec3_t start, const vec3_t end, float range, 
 	VectorCopy( start, dl->lineStart );
 	VectorCopy( end, dl->lineEnd );
 	dl->bandWidth = 0.0f;
+	dl->spotCos = 0.0f;
 	dl->shadowMode = 0;
 	dl->owner = NULL;
 }
@@ -517,6 +547,7 @@ void RE_AddBandLightToScene( const vec3_t origin, const vec3_t axis, float width
 	dl->additive = qfalse;
 	dl->lineRange = 0.0f;
 	dl->bandWidth = Com_Clamp( 0.02f, 1.0f, width );
+	dl->spotCos = 0.0f;
 	dl->shadowMode = 0;
 	dl->owner = NULL;
 	VectorCopy( dir, dl->bandAxis );

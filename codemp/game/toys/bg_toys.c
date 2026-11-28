@@ -76,6 +76,24 @@ qboolean BG_ToyValid( const toyThrow_t *toy ) {
 		// (the number of a picture, no speed: the two fields together may be more than TOY_MAX_SPEED)
 		return (qboolean)( toy->velocity[0] >= 0 && toy->velocity[0] < TOY_BOARD_SPLIT && toy->velocity[1] >= 0
 			&& toy->velocity[1] < TOY_BOARD_SPLIT && toy->velocity[2] >= 0 && toy->velocity[2] <= 2 );
+	case TOY_FLASHLIGHT:
+	case TOY_SPARKLER:
+		return (qboolean)( ( toy->velocity[0] == 0 || toy->velocity[0] == 1 ) && !toy->velocity[1] && !toy->velocity[2] );
+	case TOY_FIREWORK:
+		return (qboolean)( toy->velocity[0] >= 0 && toy->velocity[0] < TOY_FIREWORK_KINDS && toy->velocity[1] >= 0
+			&& toy->velocity[1] < TOY_FIREWORK_COLORS && toy->velocity[2] >= 0 && toy->velocity[2] < 1000 );
+	case TOY_BALLOON:
+		return (qboolean)( toy->velocity[0] >= 0 && toy->velocity[0] < TOY_FIREWORK_COLORS && !toy->velocity[1] && !toy->velocity[2] );
+	case TOY_NOTE:
+		return (qboolean)( toy->velocity[0] >= 0 && toy->velocity[0] < TOY_INSTRUMENTS && toy->velocity[1] >= 0
+			&& toy->velocity[1] < TOY_NOTES && !toy->velocity[2] );
+	case TOY_CAMPFIRE:
+		return (qboolean)( ( toy->velocity[0] == 0 || toy->velocity[0] == 1 ) && !toy->velocity[1] && !toy->velocity[2] );
+	case TOY_LANTERN:
+		return (qboolean)( ( toy->velocity[0] == 0 || toy->velocity[0] == 1 ) && toy->velocity[1] >= 0
+			&& toy->velocity[1] < TOY_LANTERNS && ( toy->velocity[2] == 0 || toy->velocity[2] == 1 ) );
+	case TOY_SKYLANTERN:
+		return (qboolean)( toy->velocity[0] >= 0 && toy->velocity[0] < 1000 && !toy->velocity[1] && !toy->velocity[2] );
 	case TOY_PONG_SCORE:
 		if ( toy->velocity[0] < 0 || toy->velocity[0] > TOY_PONG_MOST || toy->velocity[1] < 0 || toy->velocity[1] > TOY_PONG_MOST
 			|| toy->velocity[2] < 0 || toy->velocity[2] > 1 )
@@ -85,6 +103,12 @@ qboolean BG_ToyValid( const toyThrow_t *toy ) {
 		break;
 	}
 	return (qboolean)( speed <= (double)TOY_MAX_SPEED * TOY_MAX_SPEED );
+}
+
+int BG_GlowstickColor( const int velocity[3] ) {
+	const unsigned int sum = (unsigned int)abs( velocity[0] ) + (unsigned int)abs( velocity[1] ) + (unsigned int)abs( velocity[2] );
+
+	return (int)( sum % TOY_GLOWSTICK_COLORS );
 }
 
 int BG_ToyPack( const toyThrow_t *toy, byte *out ) {

@@ -716,7 +716,9 @@ vec4 DynamicLight( Draw d ) {
 		// nearest point, the angle from where its face lies on average (its corners and its middle, so a large panel beside
 		// somebody lights him from a wide angle and its light ends softly), the shine from where it shows in the surface as
 		// in a mirror. Until 2026-11-25 a panel lit from its middle alone, a point.
-		bool rect = lamp.grid0.w < -1.5;
+		bool rect = lamp.grid0.w < -1.5 && lamp.grid0.w > -2.5;
+		// a cone (grid0.w -3 and below, ext.AddSpotLightToScene): along grid0.xyz, -grid0.w - 3 the cosine of half its angle
+		bool spot = lamp.grid0.w < -2.5;
 		float range = tube ? lamp.grid0.w : lamp.parm.w;
 		vec3 lightPos = tube ? NearestOnSegment( lamp.grid0.xyz, lamp.grid1.xyz, v_position )
 			: rect ? NearestOnRect( lamp.parm.xyz, lamp.grid0.xyz, lamp.grid1.xyz, v_position ) : lamp.parm.xyz;
@@ -741,7 +743,23 @@ vec4 DynamicLight( Draw d ) {
 		// A band of light (grid0.w negative, ext.AddBandLightToScene): it leaves only round the plane through it across
 		// its axis grid0.xyz, as the glowing ring of a thermal detonator lets it out past the body, and softly less out of
 		// that plane; -grid0.w is how far out of it it still has most of it (the sine of the angle).
-		if ( lamp.grid0.w < 0.0 && !rect ) {
+		if ( spot ) {
+			// It ends softly at its edge, with a bright middle as a flashlight has; no light behind it. Its fall with
+			// the distance is that of a lamp (the square of it past a fifth of its reach), not the glare close by the
+			// small lights have, which burnt a wall in front of it white.
+			float near = range * 0.2;
+			fall = window * near * near / ( near * near + dist * dist ) * 1.5;
+			// The beam of a flashlight: a bright hot spot in the middle a third of the cone wide, the faint ring of
+			// the reflector round it, and a dim spill out to the edge that ends softly, not a disc of even light
+			// with a hard edge (their word 2026-11-28, "die Anleuchtung ist nicht richtig"). u: 0 on the axis, 1 at
+			// the edge, by the angle (1 - cos is about half its square).
+			float cone = -lamp.grid0.w - 3.0;
+			float along = dot( -toLight, lamp.grid0.xyz ) / max( dist, 0.001 );
+			float u = sqrt( max( 1.0 - along, 0.0 ) / max( 1.0 - cone, 1e-4 ) );
+			float spill = 1.0 - smoothstep( 0.45, 1.0, u );
+			float ring = 0.22 * exp( -( u - 0.4 ) * ( u - 0.4 ) * 400.0 );
+			fall *= ( 0.32 * spill * spill + exp( -u * u * 10.0 ) + ring ) * step( 0.0, along );
+		} else if ( lamp.grid0.w < 0.0 && !rect ) {
 			float off = dot( toLight, lamp.grid0.xyz ) / ( max( dist, 0.001 ) * -lamp.grid0.w );
 			fall *= exp( -off * off );
 		}

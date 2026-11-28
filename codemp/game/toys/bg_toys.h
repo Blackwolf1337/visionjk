@@ -64,7 +64,31 @@ extern "C" {
 #define TOY_EMOTE_STORE		15		// an interactive emoji of the store of the site sent to a player: the point it leaves (the
 									//	eyes), and in the speed the client number of the player it flies to and its
 									//	number in the list of the store y * TOY_BOARD_SPLIT + z (cgame/toys/cg_emote.c)
-#define TOY_KINDS			16
+#define TOY_FLASHLIGHT		16		// a flashlight is on (x 1) or off (x 0), from the eyes; again and again while it is on
+#define TOY_FIREWORK		17		// a rocket goes up from the point: x its kind (TOY_FIREWORK_KINDS), y its colour
+									//	(TOY_FIREWORK_COLORS), z a number for what is left to chance (0 to 999)
+#define TOY_CONFETTI		18		// the confetti cannon goes off: where, and the way it shoots, as a speed
+#define TOY_BALLOON			19		// a balloon is let go at the point: x its colour (TOY_FIREWORK_COLORS)
+#define TOY_SPARKLER		20		// a sparkler burns in the hand (x 1) or is out (x 0); again and again while it burns
+#define TOY_NOTE			21		// a note is played: from the eyes, x the instrument (TOY_INSTRUMENTS), y the note
+									//	(TOY_NOTES)
+#define TOY_CAMPFIRE		22		// a campfire burns at the point on the floor (x 1) or is put out (x 0); again and again
+									//	while it burns
+#define TOY_GLOWSTICK		23		// a glow stick is thrown: where it leaves the hand and how fast; its colour follows
+									//	from the speed (BG_GlowstickColor), the same for everybody
+#define TOY_LANTERN			24		// a lantern (x 0) or a candle (x 1) stands at the point, place y of the player's
+									//	TOY_LANTERNS (z 1), or is taken away (z 0); again and again while it stands
+#define TOY_LIGHTS			25		// a string of lights hangs from the point to the point plus the speed, or (speed 0)
+									//	is taken down; again and again while it hangs
+#define TOY_SKYLANTERN		26		// a sky lantern is let go at the point: x a number for what is left to chance (0 to
+									//	999)
+#define TOY_KINDS			27
+#define TOY_INSTRUMENTS		4		// piano, harp, bells, recorder (cgame/toys/cg_music.c)
+#define TOY_NOTES			10		// a pentatonic scale over two octaves, the keys 1 to 0
+#define TOY_LANTERNS		4		// lanterns and candles of one player at once
+#define TOY_GLOWSTICK_COLORS	6
+#define TOY_FIREWORK_KINDS	6		// peony, chrysanthemum, willow, ring, crackle, palm (cgame/toys/cg_fireworks.c)
+#define TOY_FIREWORK_COLORS	8
 #define TOY_BOARD_SPLIT		1500	// the number of a picture in two fields of the speed
 #define BOARD_W				256		// a picture of a drawing board: pixels across and down, colours of the palette
 #define BOARD_H				128		//	(cgame/toys/cg_board.c, drawings of modelstore.py of the site)
@@ -90,6 +114,8 @@ typedef struct {
 
 // a throw that can be: a known toy, inside a level, not faster than TOY_MAX_SPEED
 qboolean	BG_ToyValid( const toyThrow_t *toy );
+// the colour of a glow stick thrown with this speed (units a second), 0 to TOY_GLOWSTICK_COLORS - 1
+int			BG_GlowstickColor( const int velocity[3] );
 // the bytes of a throw (TOY_BYTES), or of a hello (TOY_HELLO_BYTES). Returns how many.
 int			BG_ToyPack( const toyThrow_t *toy, byte *out );
 // qtrue: a hello (len TOY_HELLO_BYTES, kind TOY_HELLO) or a throw that BG_ToyValid takes

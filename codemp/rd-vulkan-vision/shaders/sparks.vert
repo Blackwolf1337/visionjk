@@ -37,6 +37,15 @@ vec3 HeatColor( float heat, vec3 hot ) {
 	return mix( Glow( heat ) * bright * pow( clamp( heat, 0.0, 1.0 ), 1.5 ), hot, smoothstep( 0.75, 1.0, heat ) );
 }
 
+// the light of a star of fireworks as hot as heat: white for a moment as it is lit, then its colour, fading as it
+// burns out, and twinkling at the very end
+vec3 StarColor( float heat, vec3 hot, float seed ) {
+	float bright = max( hot.r, max( hot.g, hot.b ) );
+	vec3 color = mix( hot, vec3( bright ), smoothstep( 0.85, 1.0, heat ) * 0.75 );
+	float twinkle = heat < 0.3 ? 0.55 + 0.45 * sin( heat * 90.0 + seed * 7.0 ) : 1.0;
+	return color * pow( heat, 0.7 ) * twinkle;
+}
+
 void Nothing() {
 	StageVertex( StageInput( vec3( 0.0 ), vec3( 0.0, 0.0, 1.0 ), vec2( 0.0 ), vec2( 0.0 ), vec2( 0.0 ), vec2( 0.0 ), vec2( 0.0 ), vec4( 0.0 ) ) );
 }
@@ -92,8 +101,8 @@ void main() {
 	}
 
 	float left = clamp( a.w / max( v.w, 0.001 ), 0.0, 1.0 );		// 1 new, 0 dead
-	// cooling: m.w how much sooner than its life
-	float heat = pow( left, max( m.w, 0.1 ) );
+	// cooling: m.w how much sooner than its life; negative for a star of fireworks, which keeps its colour (StarColor)
+	float heat = pow( left, max( abs( m.w ), 0.1 ) );
 
 	if ( lie.w == 0.0 && lie.y > 0.0 ) {
 		if ( floorGlow ) {
@@ -133,7 +142,8 @@ void main() {
 		return;
 	}
 	// the streak: the way it went in a moment, longer while it is hot, at least as long as it is wide
-	vec3 trail = v.xyz * mix( 0.012, 0.03, heat );
+	// (a star of fireworks draws a longer tail, the glow the eye keeps of it: a comet, not a dot)
+	vec3 trail = v.xyz * ( m.w < 0.0 ? mix( 0.035, 0.08, heat ) : mix( 0.012, 0.03, heat ) );
 	float len = length( trail );
 	float size = c.w * ( 0.5 + 0.5 * left );
 	if ( len < size ) {
@@ -142,8 +152,21 @@ void main() {
 	vec3 side = cross( trail, toEye );
 	side = ( dot( side, side ) > 1e-8 ? normalize( side ) : vec3( 1.0, 0.0, 0.0 ) ) * size;
 	vec3 head = a.xyz + trail * 0.25, tail = a.xyz - trail;
-	vec3 position = ( k < 2u ? head : tail ) + ( k == 0u || k == 3u ? side : -side );
 	vec2 texCoord = vec2( k == 0u || k == 3u ? 0.0 : 1.0, k < 2u ? 0.35 : 0.65 );
-
-	StageVertex( StageInput( position, toEye, texCoord, texCoord, vec2( 0.0 ), vec2( 0.0 ), vec2( 0.0 ), vec4( HeatColor( heat, c.rgb ), 1.0 ) ) );
+	vec3 color;
+	if ( m.w < 0.0 ) {
+		// A star of fireworks: the whole round picture of the lights over a wider quad, from a little before its head
+		// to past its tail, so it is a glowing comet with a hot middle and a soft skirt. The middle band of it made a
+		// flat bright dash, a rectangle at every star (their word 2026-11-28, "hochwertiger").
+		vec3 ahead = normalize( trail ) * size * 1.6;
+		side *= 2.6;
+		head += ahead;
+		tail -= ahead * 0.6;
+		texCoord = vec2( k == 0u || k == 3u ? 0.0 : 1.0, k < 2u ? 0.0 : 1.0 );
+		color = StarColor( heat, c.rgb, float( id ) * 0.618 ) * 1.6;
+	} else {
+		color = HeatColor( heat, c.rgb );
+	}
+	vec3 position = ( k < 2u ? head : tail ) + ( k == 0u || k == 3u ? side : -side );
+	StageVertex( StageInput( position, toEye, texCoord, texCoord, vec2( 0.0 ), vec2( 0.0 ), vec2( 0.0 ), vec4( color, 1.0 ) ) );
 }

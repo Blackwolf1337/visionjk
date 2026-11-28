@@ -525,7 +525,7 @@
 			name					vision_tabcount7
 			rect					20 392 220 46
 			visible					1
-			text					"21"
+			text					"33"
 			font					5
 			textscale				0.67
 			forecolor				0.56 0.64 0.74 1
@@ -2674,13 +2674,241 @@
 
 		itemDef
 		{
+			name					vision_bind_v_flashlight
+			type					ITEM_TYPE_BIND
+			text					@VISION_FLASHLIGHT
+			descText				@VISION_SWITCHES_A_FLASHLIGHT_ON_AND_OFF_A_C
+			cvar					"v_flashlight"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 914 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_firework
+			type					ITEM_TYPE_BIND
+			text					@VISION_FIREWORK
+			descText				@VISION_LAUNCHES_A_ROCKET_IN_FRONT_OF_YOU_TH
+			cvar					"v_firework"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 966 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_confetti
+			type					ITEM_TYPE_BIND
+			text					@VISION_CONFETTI_CANNON
+			descText				@VISION_POPS_A_CLOUD_OF_COLOURED_CONFETTI_WH
+			cvar					"v_confetti"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1018 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_balloon
+			type					ITEM_TYPE_BIND
+			text					@VISION_BALLOON
+			descText				@VISION_LETS_GO_OF_A_BALLOON_IN_ONE_OF_EIGHT
+			cvar					"v_balloon"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1070 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_sparkler
+			type					ITEM_TYPE_BIND
+			text					@VISION_SPARKLER
+			descText				@VISION_LIGHTS_A_SPARKLER_IN_YOUR_LEFT_HAND
+			cvar					"v_sparkler"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1122 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_instrument
+			type					ITEM_TYPE_BIND
+			text					@VISION_INSTRUMENT
+			descText				@VISION_TAKES_OUT_AN_INSTRUMENT_THE_NEXT_ONE
+			cvar					"v_instrument"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1174 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_campfire
+			type					ITEM_TYPE_BIND
+			text					@VISION_CAMPFIRE
+			descText				@VISION_LIGHTS_A_CAMPFIRE_ON_THE_FLOOR_IN_FR
+			cvar					"v_campfire"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1226 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_lantern
+			type					ITEM_TYPE_BIND
+			text					@VISION_LANTERN
+			descText				@VISION_PUTS_A_CAMPING_LANTERN_ON_THE_FLOOR
+			cvar					"v_lantern"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1278 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_candle
+			type					ITEM_TYPE_BIND
+			text					@VISION_CANDLE
+			descText				@VISION_PUTS_A_BURNING_CANDLE_ON_THE_FLOOR_I
+			cvar					"v_candle"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1330 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_lights
+			type					ITEM_TYPE_BIND
+			text					@VISION_STRING_OF_LIGHTS
+			descText				@VISION_HANGS_A_STRING_OF_COLOURED_LIGHTS_LO
+			cvar					"v_lights"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1382 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_skylantern
+			type					ITEM_TYPE_BIND
+			text					@VISION_SKY_LANTERN
+			descText				@VISION_LETS_GO_OF_A_GLOWING_PAPER_LANTERN_T
+			cvar					"v_skylantern"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1434 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
+			name					vision_bind_v_glowstick
+			type					ITEM_TYPE_BIND
+			text					@VISION_GLOW_STICK
+			descText				@VISION_CRACKS_A_GLOW_STICK_AND_THROWS_IT_WH
+			cvar					"v_glowstick"
+			action { play "sound/interface/button1.wav" ; }
+			rect					306 1486 828 52
+			page					7
+			scroll					1
+			row						1
+			font					5
+			textscale				0.94
+			forecolor				0.86 0.90 0.945 1
+			visible					1
+			column					0
+		}
+
+		itemDef
+		{
 			name					vision_bind_v_rccar
 			type					ITEM_TYPE_BIND
 			text					@VISION_RC_CAR
 			descText				@VISION_PUTS_A_REMOTE_CONTROLLED_DROID_IN_FR
 			cvar					"v_rccar"
 			action { play "sound/interface/button1.wav" ; }
-			rect					306 914 828 52
+			rect					306 1538 828 52
 			page					7
 			scroll					1
 			row						1
@@ -2699,7 +2927,7 @@
 			descText				@VISION_PUTS_YOUR_PICTURE_ON_THE_WALL_YOU_LO
 			cvar					"v_spray"
 			action { play "sound/interface/button1.wav" ; }
-			rect					306 966 828 52
+			rect					306 1590 828 52
 			page					7
 			scroll					1
 			row						1
@@ -2718,7 +2946,7 @@
 			descText				@VISION_SENDS_THE_EMOJI_OF_V_EMOTEIMAGE_TO_T
 			cvar					"v_emote"
 			action { play "sound/interface/button1.wav" ; }
-			rect					306 1018 828 52
+			rect					306 1642 828 52
 			page					7
 			scroll					1
 			row						1
@@ -2737,7 +2965,7 @@
 			descText				@VISION_PUTS_A_TABLE_TENNIS_TABLE_IN_FRONT_O
 			cvar					"v_pingpong"
 			action { play "sound/interface/button1.wav" ; }
-			rect					306 1070 828 52
+			rect					306 1694 828 52
 			page					7
 			scroll					1
 			row						1
@@ -2756,7 +2984,7 @@
 			descText				@VISION_PUTS_A_TENNIS_COURT_ON_THE_FLOOR_IN
 			cvar					"v_tennis"
 			action { play "sound/interface/button1.wav" ; }
-			rect					306 1122 828 52
+			rect					306 1746 828 52
 			page					7
 			scroll					1
 			row						1
@@ -2775,7 +3003,7 @@
 			descText				@VISION_OPENS_THE_DRAWING_BOARD_PAINT_A_SMAL
 			cvar					"v_board"
 			action { play "sound/interface/button1.wav" ; }
-			rect					306 1174 828 52
+			rect					306 1798 828 52
 			page					7
 			scroll					1
 			row						1
@@ -2794,7 +3022,7 @@
 			descText				@VISION_THE_CAMERA_CIRCLES_YOU_FOR_A_PICTURE
 			cvar					"v_photo"
 			action { play "sound/interface/button1.wav" ; }
-			rect					306 1226 828 52
+			rect					306 1850 828 52
 			page					7
 			scroll					1
 			row						1

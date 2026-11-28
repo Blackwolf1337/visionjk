@@ -392,6 +392,10 @@ typedef struct refexport_s {
 		// drawn with the view through it from its partner while it is open, else with its rim and a swirl. NULL: the
 		// renderer has none.
 		void				(*AddPortalToScene)						( const portalView_t *portal );
+		// A cone of light from origin along dir, angle degrees wide in all, reaching radius, with the shadows of the
+		// players and the level; owner: the Ghoul2 model that holds it, which casts none in it (a flashlight). NULL:
+		// the renderer has none.
+		void				(*AddSpotLightToScene)					( const vec3_t origin, const vec3_t dir, float angle, float radius, float r, float g, float b, const void *owner );
 	} ext;
 
 } refexport_t;

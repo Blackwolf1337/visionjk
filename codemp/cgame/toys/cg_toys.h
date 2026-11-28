@@ -52,6 +52,24 @@ void		CG_PongInit( void );
 void		CG_PongScene( void );
 void		CG_PongHeard( int client, int kind, const vec3_t origin, const vec3_t velocity );
 
+// cg_flashlight.c (issue #21)
+void		CG_FlashlightInit( void );
+void		CG_FlashlightScene( void );
+void		CG_FlashlightHeard( int client, const vec3_t velocity );
+
+// cg_fireworks.c (issue #21): rockets, the confetti cannon, balloons, sparklers
+void		CG_FireworksInit( void );
+void		CG_FireworksScene( void );
+void		CG_FireworksHeard( int client, int kind, const vec3_t origin, const vec3_t velocity );
+
+// cg_music.c (issue #21): instruments played with the keys of the weapons
+void		CG_MusicInit( void );
+void		CG_MusicScene( void );
+void		CG_MusicHeard( int client, const vec3_t velocity );
+// cg_campfire.c (issue #21): campfire, lanterns and candles, a string of lights, sky lanterns, glow sticks
+void		CG_CampfireInit( void );
+void		CG_CampfireScene( void );
+void		CG_CampfireHeard( int client, int kind, const vec3_t origin, const vec3_t velocity );
 // cg_rccar.c
 void		CG_RcInit( void );
 void		CG_RcScene( void );

@@ -5803,6 +5803,18 @@ static const char *g_bindCommands[] = {
 	"+v_voiceclan",
 	"+v_snowball",				// VisionJK: the toys of #9, held to throw or spray
 	"+v_water",
+	"v_flashlight",				// VisionJK: the toys of #21
+	"v_firework",
+	"v_confetti",
+	"v_balloon",
+	"v_sparkler",
+	"v_instrument",
+	"v_campfire",
+	"v_lantern",
+	"v_candle",
+	"v_lights",
+	"v_skylantern",
+	"v_glowstick",
 	"automap_button",
 	"automap_toggle",
 	"bow",

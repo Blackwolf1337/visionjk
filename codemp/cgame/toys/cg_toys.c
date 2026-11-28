@@ -246,6 +246,14 @@ static void Toys_Heard( int client, const toyThrow_t *toy ) {
 		CG_PongHeard( client, toy->kind, origin, velocity );
 	else if ( toy->kind == TOY_BOARD )
 		CG_BoardHeard( client, velocity );
+	else if ( toy->kind == TOY_FLASHLIGHT )
+		CG_FlashlightHeard( client, velocity );
+	else if ( toy->kind >= TOY_FIREWORK && toy->kind <= TOY_SPARKLER )
+		CG_FireworksHeard( client, toy->kind, origin, velocity );
+	else if ( toy->kind == TOY_NOTE )
+		CG_MusicHeard( client, velocity );
+	else if ( toy->kind >= TOY_CAMPFIRE && toy->kind <= TOY_SKYLANTERN )
+		CG_CampfireHeard( client, toy->kind, origin, velocity );
 }
 
 /*
@@ -689,6 +697,10 @@ void CG_ToysScene( void ) {
 	CG_EmoteScene();
 	CG_PongScene();
 	CG_BoardScene();
+	CG_FlashlightScene();
+	CG_FireworksScene();
+	CG_MusicScene();
+	CG_CampfireScene();
 	if ( toys.registered ) {
 		Toys_AddChunks();
 		Toys_AddSnows();
@@ -774,4 +786,8 @@ void CG_ToysInit( void ) {
 	CG_EmoteInit();
 	CG_PongInit();
 	CG_BoardInit();
+	CG_FlashlightInit();
+	CG_FireworksInit();
+	CG_MusicInit();
+	CG_CampfireInit();
 }

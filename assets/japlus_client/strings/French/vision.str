@@ -197,6 +197,102 @@ REFERENCE           HOLD_TO_SPRAY_WATER_WHERE_YOU_LOOK_I
 LANG_ENGLISH        "Hold to spray water where you look: it splashes, leaves puddles that dry, and who is hit sees drops run down the view. Only players of VisionJK see it."
 LANG_FRENCH         "Maintenez pour projeter de l'eau là où vous regardez : elle éclabousse, laisse des flaques qui sèchent, et celui qui est touché voit des gouttes couler sur sa vue. Seuls les joueurs de VisionJK la voient."
 
+REFERENCE           FLASHLIGHT
+LANG_ENGLISH        "Flashlight"
+LANG_FRENCH         "Lampe torche"
+
+REFERENCE           SWITCHES_A_FLASHLIGHT_ON_AND_OFF_A_C
+LANG_ENGLISH        "Switches a flashlight on and off: a cone of light from your head where you look, with shadows. Vulkan only. Only players of VisionJK see it."
+LANG_FRENCH         "Allume et éteint une lampe torche : un cône de lumière depuis votre tête là où vous regardez, avec des ombres. Vulkan seulement. Seuls les joueurs de VisionJK la voient."
+
+REFERENCE           FIREWORK
+LANG_ENGLISH        "Firework"
+LANG_FRENCH         "Feu d’artifice"
+
+REFERENCE           LAUNCHES_A_ROCKET_IN_FRONT_OF_YOU_TH
+LANG_ENGLISH        "Launches a rocket in front of you that bursts high up in one of six kinds and eight colours and lights the level. Only players of VisionJK see it."
+LANG_FRENCH         "Lance devant vous une fusée qui éclate en hauteur sous six formes et huit couleurs et éclaire le niveau. Seuls les joueurs de VisionJK la voient."
+
+REFERENCE           CONFETTI_CANNON
+LANG_ENGLISH        "Confetti Cannon"
+LANG_FRENCH         "Canon à confettis"
+
+REFERENCE           POPS_A_CLOUD_OF_COLOURED_CONFETTI_WH
+LANG_ENGLISH        "Pops a cloud of coloured confetti where you look, which flutters down. Only players of VisionJK see it."
+LANG_FRENCH         "Fait éclater un nuage de confettis colorés là où vous regardez, qui retombent en voletant. Seuls les joueurs de VisionJK le voient."
+
+REFERENCE           BALLOON
+LANG_ENGLISH        "Balloon"
+LANG_FRENCH         "Ballon"
+
+REFERENCE           LETS_GO_OF_A_BALLOON_IN_ONE_OF_EIGHT
+LANG_ENGLISH        "Lets go of a balloon in one of eight colours: it rises on its string, stays under a ceiling and pops after a while. Only players of VisionJK see it."
+LANG_FRENCH         "Lâche un ballon de l’une de huit couleurs : il monte au bout de sa ficelle, reste sous un plafond et éclate au bout d’un moment. Seuls les joueurs de VisionJK le voient."
+
+REFERENCE           SPARKLER
+LANG_ENGLISH        "Sparkler"
+LANG_FRENCH         "Cierge magique"
+
+REFERENCE           LIGHTS_A_SPARKLER_IN_YOUR_LEFT_HAND
+LANG_ENGLISH        "Lights a sparkler in your left hand and puts it out again; it burns down by itself after 40 seconds. Only players of VisionJK see it."
+LANG_FRENCH         "Allume un cierge magique dans votre main gauche et l’éteint ; il se consume tout seul au bout de 40 secondes. Seuls les joueurs de VisionJK le voient."
+
+REFERENCE           INSTRUMENT
+LANG_ENGLISH        "Instrument"
+LANG_FRENCH         "#same"
+
+REFERENCE           TAKES_OUT_AN_INSTRUMENT_THE_NEXT_ONE
+LANG_ENGLISH        "Takes out an instrument, the next one each time: piano, harp, bells, recorder, then none. While one is out the keys 1 to 0 play its notes instead of changing the weapon. Only players of VisionJK hear it."
+LANG_FRENCH         "Sort un instrument, le suivant à chaque appui : piano, harpe, cloches, flûte à bec, puis aucun. Tant qu’il est sorti, les touches 1 à 0 jouent ses notes au lieu de changer d’arme. Seuls les joueurs de VisionJK l’entendent."
+
+REFERENCE           CAMPFIRE
+LANG_ENGLISH        "Campfire"
+LANG_FRENCH         "Feu de camp"
+
+REFERENCE           LIGHTS_A_CAMPFIRE_ON_THE_FLOOR_IN_FR
+LANG_ENGLISH        "Lights a campfire on the floor in front of you, with crackle, rising embers and flickering light; use it again to put it out. Only players of VisionJK see it."
+LANG_FRENCH         "Allume un feu de camp sur le sol devant vous, qui crépite, avec des braises qui montent et une lumière vacillante ; appuyez à nouveau pour l’éteindre. Seuls les joueurs de VisionJK le voient."
+
+REFERENCE           LANTERN
+LANG_ENGLISH        "Lantern"
+LANG_FRENCH         "Lanterne"
+
+REFERENCE           PUTS_A_CAMPING_LANTERN_ON_THE_FLOOR
+LANG_ENGLISH        "Puts a camping lantern on the floor in front of you. Up to four lanterns and candles stand at once, the oldest goes; the command v_lantern clear takes them all away. Only players of VisionJK see it."
+LANG_FRENCH         "Pose une lanterne de camping sur le sol devant vous. Jusqu’à quatre lanternes et bougies à la fois, la plus ancienne disparaît ; la commande v_lantern clear les retire toutes. Seuls les joueurs de VisionJK la voient."
+
+REFERENCE           CANDLE
+LANG_ENGLISH        "Candle"
+LANG_FRENCH         "Bougie"
+
+REFERENCE           PUTS_A_BURNING_CANDLE_ON_THE_FLOOR_I
+LANG_ENGLISH        "Puts a burning candle on the floor in front of you. It counts with the lanterns: four at once. Only players of VisionJK see it."
+LANG_FRENCH         "Pose une bougie allumée sur le sol devant vous. Elle compte avec les lanternes : quatre à la fois. Seuls les joueurs de VisionJK la voient."
+
+REFERENCE           STRING_OF_LIGHTS
+LANG_ENGLISH        "String of Lights"
+LANG_FRENCH         "Guirlande lumineuse"
+
+REFERENCE           HANGS_A_STRING_OF_COLOURED_LIGHTS_LO
+LANG_ENGLISH        "Hangs a string of coloured lights: look at one end and press, look at the other end and press again; a third press takes it down. Only players of VisionJK see it."
+LANG_FRENCH         "Accroche une guirlande de lumières colorées : regardez un bout et appuyez, regardez l’autre bout et appuyez encore ; un troisième appui la décroche. Seuls les joueurs de VisionJK la voient."
+
+REFERENCE           SKY_LANTERN
+LANG_ENGLISH        "Sky Lantern"
+LANG_FRENCH         "Lanterne céleste"
+
+REFERENCE           LETS_GO_OF_A_GLOWING_PAPER_LANTERN_T
+LANG_ENGLISH        "Lets go of a glowing paper lantern that rises slowly and drifts with the wind. Only players of VisionJK see it."
+LANG_FRENCH         "Lâche une lanterne en papier lumineuse qui monte lentement et dérive avec le vent. Seuls les joueurs de VisionJK la voient."
+
+REFERENCE           GLOW_STICK
+LANG_ENGLISH        "Glow Stick"
+LANG_FRENCH         "Bâton lumineux"
+
+REFERENCE           CRACKS_A_GLOW_STICK_AND_THROWS_IT_WH
+LANG_ENGLISH        "Cracks a glow stick and throws it where you look: it bounces, rolls and glows in its colour for a minute and a half. Only players of VisionJK see it."
+LANG_FRENCH         "Casse un bâton lumineux et le lance là où vous regardez : il rebondit, roule et brille dans sa couleur pendant une minute et demie. Seuls les joueurs de VisionJK le voient."
+
 REFERENCE           RC_CAR
 LANG_ENGLISH        "RC Car"
 LANG_FRENCH         "Voiture RC"

@@ -545,11 +545,26 @@ static void Motes_Dust( void ) {
 		memcpy( dustOwed, freshOwed, sizeof( float ) * count );
 		numDustLamps = count;
 	}
+	cone = Com_Clamp( 20.0f, 600.0f, v_dustReach.value );
+	amount = Com_Clamp( 0.0f, 8.0f, v_dustAmount.value );
+	// and in the light of the flashlights (toys/cg_flashlight.c), where they are this frame: further along the cone,
+	// a beam reaches further than a lamp of the level
+	{
+		static float	beamOwed[4];
+		levelLamp_t		beams[4];
+		const int		numBeams = CG_FlashlightBeams( beams, 4 );
+
+		for ( i = 0; i < numBeams; i++ ) {
+			beamOwed[i] = Q_min( beamOwed[i] + DUST_RATE * 2.0f * amount * cg.frametime * 0.001f, 6.0f );
+			for ( tries = 0; beamOwed[i] >= 1.0f && tries < 4; tries++ ) {
+				beamOwed[i] -= 1.0f;
+				Motes_DustSpeck( &beams[i], Q_min( cone * 2.5f, 600.0f ), flrand( 0.0f, 0.5f ) );
+			}
+		}
+	}
 	if ( !numDustLamps ) {
 		return;
 	}
-	cone = Com_Clamp( 20.0f, 600.0f, v_dustReach.value );
-	amount = Com_Clamp( 0.0f, 8.0f, v_dustAmount.value );
 	// Each lamp has its own count of the specks it is owed, by the size of its face: with one count for all of them
 	// the large faces used up what a frame can try, and the small lamp overhead got next to nothing.
 	for ( i = 0; i < numDustLamps; i++ ) {

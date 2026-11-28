@@ -619,7 +619,8 @@ typedef struct sparkBurst_s {
 									// drift, this many units a second at its fastest. drag pulls them to its speed, a
 									// negative gravity lifts them while they are hot. Drawn as glowing specks that flicker.
 	float		streak;				// one that floats is drawn out along its way by what it flies in this many seconds, as
-									// a camera with its shutter open that long sees it (0: a speck)
+									// a camera with its shutter open that long sees it (0: a speck). Below 0 for one that
+									// does not float: it keeps its colour as it cools and fades (the stars of fireworks)
 	float		age;				// 0 to 1: this much of their life is over when they are made, so they come as cool as
 									// that (embers that are put into the air as if they had been rising for a while)
 } sparkBurst_t;
