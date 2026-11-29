@@ -646,6 +646,38 @@ the lights cost over a millisecond with a saber in the hand at 1920x1080, the cu
 late. For a saber the three points of the cube maps along the blade jump to a new place in their third of the blade
 every frame, so the shadow flickers with the light.
 
+Cone lights (2026-11-28, the flashlight of the toys, see toys.md). `ext.AddSpotLightToScene` (`RE_AddSpotLightToScene` in
+`common/tr_scene.cpp`) takes the origin, the direction, the angle in degrees across the whole cone (5 to 170), the reach, the colour
+and an owner (the Ghoul2 model that holds it). It is a moving light with `spotCos` (the cosine of half the angle) and the axis in
+`dlight_t`, and every test of the front end that asks what it reaches sees a point light. The cgame has it as `ext.R_AddSpotLight`
+when the engine sets the ROM cvar `v_cgameSpotLight`. `DynamicLight` in `generic.frag` gives it the fall of a lamp with the
+distance (the square of it past a fifth of the reach) and a beam profile by the angle from the axis: a bright hot spot a third of
+the cone wide, a faint ring of the reflector round it and a dim spill that ends softly at the edge, nothing behind it. It takes a
+place for shadows first, as the saber does, and casts the shadows of the players and the level. The
+body of its owner casts none in it (`dlight_t` `owner`, as the aura of a Force power). A cone is not a fixed light of the level
+(`light.fixed` is false when `spotCos` is above 0 in `vk_rt.cpp`): the grid shadow of the player who holds it stays. In the
+shadow mask of the players (`MovingLight` in `shaders/rtresolve.frag`) it fades the shadows of players only inside its cone,
+not all round the holder as the reach alone did. For that the second row of the light holds a point a step along the axis,
+1 plus the cosine of half the angle away from the origin, which the shader reads as the cone.
+
+Lightmap seams (2026-11-28). The cubic filter of the lightmaps (`LightmapTexture` in `generic.frag`, four bilinear taps over a
+pixel and a half round the point) took light from the surface next to a brush in the packed lightmap and drew a dark stripe along
+every seam of two brushes. `R_MarkLightmapSurfaces` (`common/tr_bsp.cpp`) now writes into the alpha of a lightmap, which was 255
+and read by nothing, a number for the surface each pixel belongs to (0: none, `(i * 97) % 255 + 1` for the surface i, so
+neighbours in the lump get numbers far apart). Where one of the four taps reads a pixel with another number than the pixel under the
+point, the shader takes the plain bilinear filter, which stays on the surface, and returns alpha 1 as before. It is not done with
+`r_ext_compress_lightmaps`: a compressed lightmap keeps no exact alpha, so there the cubic filter is used everywhere as before.
+
+Entity colour on a lit stage. On an entity with `RF_RGB_TINT`, `VK_EntityRGBGen` in `vk_shade.cpp` turned a stage with
+`rgbGen lightingDiffuse` into `CGEN_LIGHTING_DIFFUSE_ENTITY`, but one that had `lightingDiffuseEntity` already into
+`CGEN_ENTITY`, the colour of the entity alone, flat. Both now stay lit, in the colour of the entity. The stages of effects have no light and take
+the colour as it is. The balloons of the toys and the props the toolgun coloured use it.
+
+Firework stars. A burst with `streak` below 0 in `sparkBurst_t` is a star of a firework: it keeps its colour as it cools and fades
+(`StarColor` in `shaders/sparks.vert`, so it stays coloured without HDR). It is drawn as a round comet, the whole round picture of
+the lights over a wider quad that reaches a little before its head and past its tail, with a hot middle and a soft skirt, not a
+band along its way, and the tail is longer (0.035 to 0.08 of its speed in seconds against 0.012 to 0.03 of the other sparks).
+
 HDR: `v_hdr` (default 1, latched). `vk.color`, `vk.glow` and `vk.screen` are R16G16B16A16_SFLOAT, so light above white
 stays, and the probes and the puddle mirror follow the format of the frame. `VK_Tonemap` in `vk_post.cpp` runs at the
 end of the view of the level, after `tay_bloom` and before SMAA and the 2D (`shaders/tonemap.frag`, from a copy in

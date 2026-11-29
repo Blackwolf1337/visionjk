@@ -1,11 +1,11 @@
 # Toys
 
 Not a JA+ feature. `codemp/cgame/toys/cg_toys.c`, `codemp/game/toys/bg_toys.h`, `codemp/game/toys/g_toys.c`, `codemp/cgame/toys/cg_spray.c`, `codemp/cgame/toys/cg_emote.c`, `codemp/cgame/toys/cg_pong.c`, `codemp/cgame/toys/cg_board.c`, `tools/toys/sprays.py`, `tools/toys/pingpong.py`, `tools/toys/sounds.py`,
-`tools/toys/emotes.py`, `tools/toys/textures.py`, issue #9, 2026-10-31.
+`tools/toys/emotes.py`, `tools/toys/textures.py`, issue #9, 2026-10-31. The toys of issue #21 (2026-11-28, flashlight, fireworks, confetti, balloons, sparkler, instruments, campfire, lanterns, candles, string of lights, sky lanterns, glow sticks): `codemp/cgame/toys/cg_flashlight.c`, `cg_fireworks.c`, `cg_music.c`, `cg_campfire.c`, `tools/toys/props.py`, `balloon.py`, `cc0_sounds.py`, `instruments.py`.
 
 ## For players
 
-The first toy is the snowball. The second is the water gun, the third is the RC car, the fourth is the spray, the fifth is the interactive emoji, the seventh is table tennis (with tennis on a court next to it) and the eighth is the drawing board, all described below.
+The first toy is the snowball. The second is the water gun, the third is the RC car, the fourth is the spray, the fifth is the interactive emoji, the seventh is table tennis (with tennis on a court next to it) and the eighth is the drawing board, all described below. The toys of issue #21 follow them, after the drawing board and before the table of commands.
 
 To throw a snowball, hold the key (Controls, Extras, "Throw Snowball", or bind `+v_snowball`) and let go. The longer you hold, the further it flies: from 450 to 1150 units a second, full power after 0.8 s. You can
 throw once every 0.3 s at most.
@@ -193,6 +193,48 @@ picture that changed goes to the store of jka.vision at most every 8 seconds. Un
 previous picture or a white board. The picture is public: anybody can upload one, so draw nothing you want to keep to
 yourself.
 
+All the commands of this part have a row to bind in Controls. `v_flashlight` switches a flashlight on and off: a cone of light
+from your head along where you look, 60 degrees wide and 1100 units long, with a bright middle, a faint ring and a dim
+spill that ends softly at the edge. It casts shadows of the level and of players, and your own body casts none in it. Dust
+floats in its beam. Others see the light and the lamp glows for those it shines at. It needs rd-vulkan-vision. On a
+server without VisionJK players nobody else sees it.
+
+To launch a rocket, use `v_firework`, or `v_firework 1` to `v_firework 6`:
+peony, chrysanthemum, willow, ring, crackle and palm. Without a number it is one by chance, in one of 8 colours by
+chance. The rocket goes up from the floor in front of you with a glittering trail, up to 820 units (it bursts 96 units
+under a ceiling), whistles, bursts with a flash, a bang and a light that lights the level for 1.4 s, and the stars fall
+as round comets with a tail. You can launch one every 1.1 s, and 16 rockets are in the air at most.
+
+`v_confetti` goes off like a cannon: a pop, hot sparks and a cloud of paper and foil flakes (280 a shot, 900 at
+once) and streamers (12 a shot, 48 at once) that flutter down. Flakes lie on the floor for 15 seconds and go. `v_balloon`
+(or `v_balloon 1` to `v_balloon 8` for the colour, else by chance) lets go a balloon on a string. It rises and drifts,
+stays under a ceiling and pops after 11 to 16 seconds (16 balloons at once). Confetti and balloons share the 1.1 s gap
+with the rockets. `v_sparkler` puts a sparkler in your left hand, or puts it out. It throws sparks and burns down by
+itself after 40 seconds.
+
+`v_instrument` takes out an instrument: piano, harp, bells or recorder, one more at each use, and none after the last.
+`v_instrument 1` to `v_instrument 4` takes one by number, any other number puts it away. While one is out, the weapon keys 1 to 0 play its
+ten notes instead of changing the weapon (a pentatonic scale over two octaves from C4, so any tune of those notes
+sounds right). The notes go by the place of the keys: the game binds the key 9 to weapon 13 and the key 0 to weapon 9, and
+both play the ninth and tenth note as they stand in the row. The others hear the note from you and see a small note rise
+above your head in the colour of the instrument. Harp and recorder stand where a guitar and a flute would, because the
+sample library has none.
+
+`v_campfire` lights a campfire on the floor 120 units in front (a ring of stones, logs, fire, a flickering light with
+shadows, rising embers and its crackle), and puts it out when you use it again. You have one. `v_lantern` puts a camping
+lantern on the floor in front and `v_candle` a candle. You have four lanterns and candles together, a fifth takes the
+place of the oldest, and `v_lantern clear` takes all of them away. `v_lights` hangs a string of lights: look at a wall,
+a post or the floor within 1024 units and use it for one end, look where the other end goes and use it again (the ends
+must be 32 to 1590 units apart, at most 80 coloured bulbs, twinkling along a sagging wire), and a third use takes it
+down. You have one string, and you must be within about 150 units of one of its ends when you set the second end,
+because the game module checks the reach from your eyes. `v_skylantern` lets a sky lantern go from your hand: it rises
+slowly, glowing, drifts on a wind of its own and fades after 80 seconds (12 at once). `v_glowstick` cracks a glow stick
+and throws it where you look: it bounces, rolls and glows in one of 6 colours for 90 seconds (24 at once). The campfire
+commands can be used once every 0.6 s.
+
+Every toy of this part works only for a living player who plays, and `v_toys 0` hides the toys of others. The others see
+them wherever they are, also when they come later (see below).
+
 Only players of VisionJK see the toys. Others see nothing. It works on any server: on a VisionJK server through the game
 module, on any other through the masterserver. `v_toys 0` hides the toys of others.
 
@@ -219,6 +261,18 @@ module, on any other through the masterserver. `v_toys 0` hides the toys of othe
 | `v_board import <file>` | | puts a picture file of `drawings/` on the board |
 | `v_board paste` | | puts the picture of the system clipboard on the board (Ctrl+V in the window) |
 | `v_clipboardImage <path> <cgame command>` | | engine command: writes the picture of the system clipboard to `<path>.png`, `.jpg` or `.tga` in the home folder, then runs the cgame command with the file name, or with `""` when there is no picture (the board uses `v_boardPasted`) |
+| `v_flashlight` | | switches the flashlight on or off (needs rd-vulkan-vision) |
+| `v_firework [1-6]` | | launches a rocket of that kind (peony, chrysanthemum, willow, ring, crackle, palm), without a number by chance |
+| `v_confetti` | | the confetti cannon |
+| `v_balloon [1-8]` | | lets a balloon go, in that colour or by chance |
+| `v_sparkler` | | a sparkler in the left hand, on or off |
+| `v_instrument [1-4]` | | the next instrument (piano, harp, bells, recorder, none), or that one; while one is out the keys 1 to 0 play it |
+| `v_campfire` | | lights a campfire in front of you, or puts it out |
+| `v_lantern [clear]` | | puts a lantern down (4 with the candles), `clear` takes all away |
+| `v_candle` | | puts a candle down |
+| `v_lights` | | one end, the other end, taken down |
+| `v_skylantern` | | lets a sky lantern go |
+| `v_glowstick` | | cracks and throws a glow stick |
 | `v_emoteImage` | laughing | the emoji that `v_emote` sends, without the colons: a chat emoji or an interactive emoji of the store |
 | `v_cgameLiquid` | 1 | 1: the cgame draws the jet of the water gun as real water when the renderer can (rd-vulkan-vision), 0: always the sprites |
 | `v_cgameWet` | 1 | set by the engine: 1 when the cgame can hand wet spots to the renderer (`ext.R_AddWet`) |
@@ -414,6 +468,54 @@ The engine got three changes for it: `Sys_HttpPost` for curl and WinHTTP, a WinH
 static buffer between requests (it was wrong since the TV streams run beside other requests), and 8 video streams
 instead of 4.
 
+The toys of issue #21 are throws too (`bg_toys.h`, kinds 16 to 26, the same 19 bytes). `TOY_FLASHLIGHT` (16, x 1 on, 0 off, from the
+eyes), `TOY_FIREWORK` (17: x the kind below `TOY_FIREWORK_KINDS` (6), y the colour below `TOY_FIREWORK_COLORS` (8), z a
+number 0 to 999 for what is left to chance), `TOY_CONFETTI` (18: the way it shoots as the speed), `TOY_BALLOON` (19: x
+the colour), `TOY_SPARKLER` (20: x 1 or 0), `TOY_NOTE` (21: from the eyes, x the instrument below `TOY_INSTRUMENTS` (4), y the
+note below `TOY_NOTES` (10)), `TOY_CAMPFIRE` (22: x 1 or 0, at the point on the floor), `TOY_GLOWSTICK` (23: where it leaves
+the hand and how fast), `TOY_LANTERN` (24: x 0 lantern or 1 candle, y the place below `TOY_LANTERNS` (4), z 1 stands or 0
+taken away), `TOY_LIGHTS` (25: the point is one end, the speed goes from there to the other end, a speed of 0 takes it
+down) and `TOY_SKYLANTERN` (26: x a number 0 to 999). `BG_ToyValid` in `bg_toys.c` checks the ranges of each, so a throw
+with a field out of range is refused by the game module; the masterserver checks only the length of a throw. The game module has
+to know the kinds (`TOY_KINDS` is 27): a module that does not know kinds 21 to 26 refuses the notes, campfires, glow sticks,
+lanterns, candles, strings of lights and sky lanterns, and on such a server the others do not see them. The game module takes a throw from within 160 units of the eyes (`TOY_REACH`), so the first end of a string of lights has to be that
+near. The cgame swaps the ends when only the second one is near. The speed of a string is its span, so the cgame refuses one longer than `TOY_MAX_SPEED` less 8 (1592) units.
+
+What stands is told again and again: the flashlight and the sparkler every 3 s (`FLASH_REPEAT_MSEC`, `SPARK_REPEAT_MSEC`)
+and dropped after 8 s without news, the campfire, lanterns, candles and string of lights every 4 s (`PLACED_REPEAT_MSEC`)
+and dropped after 13 s without news (`PLACED_LOST_MSEC`), so a player who comes later sees them and what a player who
+left leaves goes. What flies is sent once and every cgame lets it
+go off on its own, the same everywhere: a rocket, the balloon, the confetti, the sky lantern with the number it carries as
+the seed for what is left to chance (in the rocket and its burst, in the wind that drifts a lantern), and the
+glow stick with its colour worked out from its speed (`BG_GlowstickColor`: the sum of the three speeds taken as numbers
+without sign, modulo 6), so every client gives it the same colour and nothing more has to be sent. A note sounds from the
+player at once on his own client and as `TOY_NOTE` on the others. The limit of the relays, 10 toys a second from a player
+(`TOY_PER_SECOND`), counts all of them together.
+
+The cgame sends them as `vs_toy` through the game module (on a server whose `vs_caps` has bit 9) or as `RELAY_TOY` through
+the masterserver, as the toys before. The code is `cg_flashlight.c` (the lamp at the head bolt, or in first person a little
+below and right of the eyes and 12 units ahead, so the own body does not stand in its light), `cg_fireworks.c` (rockets,
+confetti, balloons, sparkler), `cg_music.c` (`CG_MusicWeaponKey`, called from `CG_Weapon_f` in `cg_weapons.c`, which keeps
+the weapon when it returns true) and `cg_campfire.c` (campfire, lanterns, candles, string of lights, sky lanterns, glow
+sticks).
+
+The sparks of the rockets, the sparkler and the embers are bursts of the renderer (`sparkBurst_t`, see "Firework stars" in
+renderer.md), the stars of a burst as round comets (`streak` below 0). The light of a burst and of the campfire is a moving
+light with shadows (when the renderer has them, `v_cgameShadowLight`); the lanterns, candles, glow sticks, sky lanterns and
+the bulbs of a string give plain moving lights. The flashlight is a cone of
+light (`ext.AddSpotLightToScene`, the cgame gets it as `ext.R_AddSpotLight` when the engine sets the ROM cvar
+`v_cgameSpotLight`, described in renderer.md). The balloon is a model with `RF_RGB_TINT` and a stage with `rgbGen
+lightingDiffuseEntity`, which stays lit in the colour of its balloon.
+
+The assets: `tools/toys/props.py` makes the models and textures of the campfire, lantern, candle, sky lantern and glow stick,
+`tools/toys/balloon.py` the balloon and `tools/toys/textures.py` also `note.png` and `flame.png`. The shaders are in
+`shaders/vision_toys.shader`. The sounds are cut by `tools/toys/cc0_sounds.py` from recordings that are public domain or
+CC0 (Stephan at pdsounds.org, rubberduck, AntumDeluge, Kenney, PagDev, qubodup, LEGIT Audio, the sources are listed in the
+script) and the notes by `tools/toys/instruments.py` from the Versilian Community Sample Library (VCSL, CC0 1.0): grand piano,
+folk harp, hand chimes and baroque tenor recorder, ten notes each, made equally loud. A note that was not recorded is the
+nearest recorded one played faster or slower, by at most 3 semitones. Nothing of it is audio of the game or under another
+licence.
+
 The snowball is drawn from these files:
 
 - the textures are drawn by `tools/toys/textures.py` (`snowball`, `snowpuff`, `snowsplat`);
@@ -489,5 +591,15 @@ picture moved with real mouse input (XTEST), and Enter put it on, seen in screen
 For the pictures and poses, headless: an RGBA PNG of 400 x 300, a palette PNG, a grey PNG and a JPG were imported on a
 listen server with `sv_pure 1`. Then two clients on a dedicated server with `sv_pure 1`: the holder was seen from the
 front and the side in both poses, and the other client saw the pose.
+
+For the toys of issue #21, in the hidden test client on Linux with rd-vulkan-vision: the flashlight in first person and in third person (with the shadow of the own player kept, and the cone fading
+the shadows of players only inside it), fireworks with `v_hdr 0` (the stars keep their colour and show as round comets),
+confetti with streamers, a lit balloon, a campfire with the shadow of the player, a lantern, a candle, a string of lights, a
+sky lantern and the light of a glow stick. The pitch of the instruments was measured from recorded sound (the game audio
+written to a file, not played), and the keys 1 to 0 were pressed as real keys. Each of them was seen in pictures.
+
+Not run for them: a second client that sees the toys, through the game module or through the masterserver, a game with
+people, Windows, macOS and OpenGL ES (not built, not run), and a server whose game module does not know kinds 21 to 26. The
+unit test case `evening_toys` in `tests/vjk/toys.cpp` was written but not run.
 
 Not run: clicking in the picture list with a real mouse, the pictures and poses on Windows, with other player models than the default, the store upload of an imported picture (the store was off in the test), painting with a real mouse, the drawing board on Windows (the WinHTTP POST) and in a real game with people, table tennis in a real game with people and a mouse, table tennis through the masterserver, table tennis on Windows, tennis in a real game with people, hitting at the real reach of 34 units, tennis through the masterserver, tennis on Windows, emoji in a real game with people, the live store of the interactive emojis, hearing the sounds (the test used dummy audio, so the new pop sounds and the own sounds were not heard), the pop on the HUD in first person with a burst, interactive emojis with rd-vanilla, emoji on Windows at run time, sprays in a real game with people, a spray sheet going through the store from one player to another, the paint sprays on Windows, the RC car in a real game with people, a real game with people (snowball and water gun), the water gun with the OpenGL renderer, Windows, a server without the game module of VisionJK in a real game, pasting on Windows and macOS (macOS is not even built), pasting on native Wayland without XWayland, the mouse wheel and Shift while placing, the Fit and Fill buttons by click.
